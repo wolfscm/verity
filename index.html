@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Matrix Verity</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    background: black;
+    font-family: "Courier New", monospace;
+}
+
+/* Hintergrundbild */
+#background {
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(
+            rgba(0,255,0,0.15),
+            rgba(0,0,0,0.85)
+        ),
+        url("bild.jpg") center/cover;
+    z-index: 0;
+}
+
+
+/* Matrix Regen */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+
+/* Der fliegende Text */
+#text {
+
+    position: absolute;
+    z-index: 3;
+
+    color: #00ff66;
+
+    font-size: 80px;
+    font-weight: bold;
+
+    letter-spacing: 8px;
+
+    text-shadow:
+        0 0 10px #00ff00,
+        0 0 30px #00ff00,
+        0 0 60px #00ff00,
+        0 0 100px #00ff00;
+
+    white-space: nowrap;
+
+    animation: fly 1.5s linear infinite;
+}
+
+
+@keyframes fly {
+
+    0% {
+        left: -180%;
+        top: 20%;
+        transform:
+            rotate(-8deg)
+            scale(0.7);
+    }
+
+
+    50% {
+        top: 50%;
+        transform:
+            rotate(5deg)
+            scale(1.6);
+    }
+
+
+    100% {
+        left: 180%;
+        top: 70%;
+        transform:
+            rotate(-8deg)
+            scale(0.7);
+    }
+
+}
+
+
+/* Start Bildschirm */
+#start {
+
+    position: fixed;
+    inset:0;
+
+    z-index:5;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:black;
+
+    color:#00ff00;
+
+    font-size:35px;
+
+    cursor:pointer;
+
+    text-shadow:
+        0 0 20px #00ff00;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div id="background"></div>
+
+
+<canvas id="matrix"></canvas>
+
+
+<div id="text">
+    VERITY IS GONNA FIND YOU
+</div>
+
+
+<div id="start">
+    ENTER THE MATRIX
+</div>
+
+
+<audio id="music" loop>
+    <source src="matrix-song.mp3" type="audio/mpeg">
+</audio>
+
+
+
+<script>
+
+
+// Musik starten
+
+document.getElementById("start").onclick = function(){
+
+    this.style.display="none";
+
+    let audio=document.getElementById("music");
+
+    audio.volume=0.5;
+
+    audio.play();
+
+};
+
+
+
+
+
+// MATRIX CODE
+
+
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+
+function resize(){
+
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+
+}
+
+resize();
+
+window.addEventListener(
+    "resize",
+    resize
+);
+
+
+
+const chars =
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789アカサタナハマヤラワ";
+
+
+const letters = chars.split("");
+
+const fontSize=18;
+
+
+let columns =
+Math.floor(canvas.width/fontSize);
+
+
+let drops=[];
+
+
+function resetDrops(){
+
+    columns =
+    Math.floor(canvas.width/fontSize);
+
+    drops=[];
+
+    for(let i=0;i<columns;i++){
+
+        drops[i]=
+        Math.random()*canvas.height;
+
+    }
+
+}
+
+resetDrops();
+
+
+
+function matrix(){
+
+    ctx.fillStyle =
+    "rgba(0,0,0,0.08)";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    ctx.fillStyle =
+    "#00ff41";
+
+
+    ctx.font =
+    fontSize+"px monospace";
+
+
+    for(
+        let i=0;
+        i<drops.length;
+        i++
+    ){
+
+        let char =
+        letters[
+        Math.floor(
+        Math.random()*letters.length)
+        ];
+
+
+        ctx.fillText(
+            char,
+            i*fontSize,
+            drops[i]
+        );
+
+
+        drops[i]+=fontSize;
+
+
+        if(
+            drops[i]>canvas.height
+            &&
+            Math.random()>0.97
+        ){
+
+            drops[i]=0;
+
+        }
+
+    }
+
+}
+
+
+setInterval(matrix,30);
+
+
+
+// Text Geschwindigkeit zufällig ändern
+
+setInterval(()=>{
+
+    document.getElementById("text")
+    .style.animationDuration =
+    (Math.random()*1.5+0.5)+"s";
+
+},1000);
+
+
+
+</script>
+
+
+</body>
+</html>
